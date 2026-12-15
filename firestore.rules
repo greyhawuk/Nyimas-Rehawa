@@ -1,0 +1,831 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Security Primitives
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() &&
+        'email_verified' in request.auth.token &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUsername(username) {
+      return username is string && username.size() >= 3 && username.size() <= 40 && username.matches('^[a-zA-Z0-9_\\.\\-]+$');
+    }
+
+    function isBootstrappedOwner() {
+      return isVerifiedEmail() &&
+        'email' in request.auth.token &&
+        request.auth.token.email.lower() == 'nyimasrehawa@gmail.com';
+    }
+
+    function userDocExists(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function getUserData(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    function isActiveAccount(uid) {
+      return userDocExists(uid) && getUserData(uid).isActive == true;
+    }
+
+    function isOwner() {
+      return isBootstrappedOwner() || (
+        isVerifiedEmail() &&
+        isActiveAccount(request.auth.uid) &&
+        getUserData(request.auth.uid).role == 'owner'
+      );
+    }
+
+    function isMemberAuthorOrOwner() {
+      return isOwner() || (
+        isSignedIn() &&
+        isActiveAccount(request.auth.uid) &&
+        getUserData(request.auth.uid).role == 'member_author'
+      );
+    }
+
+    function isActiveMemberOrAbove() {
+      return isBootstrappedOwner() || (
+        isSignedIn() &&
+        isActiveAccount(request.auth.uid) &&
+        getUserData(request.auth.uid).role in ['member', 'member_author', 'owner']
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'username', 'displayName', 'role',
+          'googleLinked', 'authMethod', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'username', 'displayName', 'role', 'bio', 'avatarUrl',
+          'googleLinked', 'authMethod', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        isValidUsername(data.username) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        data.role in ['member', 'member_author', 'owner'] &&
+        (!('bio' in data) || (data.bio is string && data.bio.size() <= 500)) &&
+        (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 500)) &&
+        data.googleLinked is bool &&
+        data.authMethod in ['google', 'password', 'linked'] &&
+        data.isActive is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data) {
+      return data.keys().hasAll(['uid', 'email', 'preferredLanguage', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'recoveryEmail', 'preferredLanguage', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() <= 160 &&
+        (!('recoveryEmail' in data) || (data.recoveryEmail is string && data.recoveryEmail.size() <= 160)) &&
+        data.preferredLanguage in ['id', 'en'] &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUsernameRegistry(data) {
+      return data.keys().hasAll(['uid', 'username', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'username', 'createdAt']) &&
+        isValidId(data.uid) &&
+        isValidUsername(data.username) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCollectionItem(data) {
+      return data.keys().hasAll([
+          'id', 'accessionNumber', 'title', 'authorName', 'category', 'genre',
+          'synopsis', 'language', 'pageCount', 'totalChapters', 'publishedYear',
+          'loanQuota', 'activeLoanCount', 'isPublished', 'isFeatured',
+          'availabilityStatus', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'accessionNumber', 'title', 'authorName', 'authorUid', 'category', 'genre',
+          'synopsis', 'coverUrl', 'coverStoragePath', 'pdfStoragePath', 'audioStoragePath',
+          'language', 'pageCount', 'totalChapters', 'publishedYear',
+          'loanQuota', 'activeLoanCount', 'isPublished', 'isFeatured',
+          'availabilityStatus', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.accessionNumber is string && data.accessionNumber.size() >= 3 && data.accessionNumber.size() <= 32 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120 &&
+        (!('authorUid' in data) || (data.authorUid is string && data.authorUid.size() <= 128)) &&
+        data.category in ['e-novel', 'meta-pop', 'komik'] &&
+        data.genre is string && data.genre.size() >= 1 && data.genre.size() <= 60 &&
+        data.synopsis is string && data.synopsis.size() >= 10 && data.synopsis.size() <= 3000 &&
+        (!('coverUrl' in data) || (data.coverUrl is string && data.coverUrl.size() <= 500)) &&
+        (!('coverStoragePath' in data) || (data.coverStoragePath is string && data.coverStoragePath.size() <= 500)) &&
+        (!('pdfStoragePath' in data) || (data.pdfStoragePath is string && data.pdfStoragePath.size() <= 500)) &&
+        (!('audioStoragePath' in data) || (data.audioStoragePath is string && data.audioStoragePath.size() <= 500)) &&
+        data.language is string && data.language.size() >= 1 && data.language.size() <= 40 &&
+        data.pageCount is int && data.pageCount >= 1 && data.pageCount <= 10000 &&
+        data.totalChapters is int && data.totalChapters >= 1 && data.totalChapters <= 2000 &&
+        data.publishedYear is int && data.publishedYear >= 1900 && data.publishedYear <= 2100 &&
+        data.loanQuota is int && data.loanQuota >= 1 && data.loanQuota <= 1000 &&
+        data.activeLoanCount is int && data.activeLoanCount >= 0 && data.activeLoanCount <= 1000 &&
+        data.isPublished is bool &&
+        data.isFeatured is bool &&
+        data.availabilityStatus in ['available', 'restricted', 'archived'] &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCollectionChapter(data) {
+      return data.keys().hasAll(['chapterNumber', 'title', 'content', 'estimatedMinutes', 'updatedAt']) &&
+        data.keys().hasOnly(['chapterNumber', 'title', 'content', 'estimatedMinutes', 'updatedAt']) &&
+        data.chapterNumber is int && data.chapterNumber >= 1 && data.chapterNumber <= 2000 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 50000 &&
+        data.estimatedMinutes is int && data.estimatedMinutes >= 1 && data.estimatedMinutes <= 600 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLoanRecord(data) {
+      return data.keys().hasAll([
+          'transactionId', 'userId', 'bookId', 'bookTitle', 'bookCategory',
+          'status', 'renewalCount', 'borrowedAt', 'dueAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'transactionId', 'userId', 'bookId', 'bookTitle', 'bookCategory',
+          'status', 'renewalCount', 'renewalStatus', 'renewalReason',
+          'borrowedAt', 'dueAt', 'returnedAt', 'updatedAt'
+        ]) &&
+        data.transactionId is string && data.transactionId.size() >= 4 && data.transactionId.size() <= 64 &&
+        isValidId(data.userId) &&
+        isValidId(data.bookId) &&
+        data.bookTitle is string && data.bookTitle.size() >= 1 && data.bookTitle.size() <= 180 &&
+        data.bookCategory in ['e-novel', 'meta-pop', 'komik'] &&
+        data.status in ['active', 'returned'] &&
+        data.renewalCount is int && data.renewalCount >= 0 && data.renewalCount <= 20 &&
+        (!('renewalStatus' in data) || data.renewalStatus in ['none', 'pending', 'approved', 'rejected']) &&
+        (!('renewalReason' in data) || (data.renewalReason is string && data.renewalReason.size() <= 300)) &&
+        data.borrowedAt is timestamp &&
+        data.dueAt is timestamp &&
+        (!('returnedAt' in data) || data.returnedAt is timestamp) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidActiveLoanLock(data) {
+      return data.keys().hasAll(['loanId', 'userId', 'bookId', 'createdAt']) &&
+        data.keys().hasOnly(['loanId', 'userId', 'bookId', 'createdAt']) &&
+        isValidId(data.loanId) &&
+        isValidId(data.userId) &&
+        isValidId(data.bookId) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidLibraryPolicy(data) {
+      return data.keys().hasAll([
+          'defaultLoanDays', 'maxBooksPerMember', 'maxRenewals', 'renewalDays',
+          'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'defaultLoanDays', 'maxBooksPerMember', 'maxRenewals', 'renewalDays',
+          'reminderDaysBeforeDue', 'enableDueReminders', 'enableOverdueAlerts',
+          'updatedBy', 'updatedAt'
+        ]) &&
+        data.defaultLoanDays is int && data.defaultLoanDays >= 1 && data.defaultLoanDays <= 90 &&
+        data.maxBooksPerMember is int && data.maxBooksPerMember >= 1 && data.maxBooksPerMember <= 50 &&
+        data.maxRenewals is int && data.maxRenewals >= 0 && data.maxRenewals <= 10 &&
+        data.renewalDays is int && data.renewalDays >= 1 && data.renewalDays <= 30 &&
+        (!('reminderDaysBeforeDue' in data) || (data.reminderDaysBeforeDue is int && data.reminderDaysBeforeDue >= 1 && data.reminderDaysBeforeDue <= 14)) &&
+        (!('enableDueReminders' in data) || data.enableDueReminders is bool) &&
+        (!('enableOverdueAlerts' in data) || data.enableOverdueAlerts is bool) &&
+        isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReadingProgress(data) {
+      return data.keys().hasAll([
+          'userId', 'bookId', 'bookTitle', 'bookCategory',
+          'lastPage', 'totalPages', 'currentChapter', 'totalChapters',
+          'percentComplete', 'minutesRead', 'readingMode', 'lastReadAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'bookId', 'bookTitle', 'bookCategory',
+          'lastPage', 'totalPages', 'currentChapter', 'totalChapters',
+          'percentComplete', 'minutesRead', 'readingMode',
+          'lastTtsPage', 'lastTtsIndex', 'ttsSpeed', 'ttsVolume',
+          'lastReadAt', 'updatedAt'
+        ]) &&
+        isValidId(data.userId) &&
+        isValidId(data.bookId) &&
+        data.bookTitle is string && data.bookTitle.size() >= 1 && data.bookTitle.size() <= 180 &&
+        data.bookCategory in ['e-novel', 'meta-pop', 'komik'] &&
+        data.lastPage is int && data.lastPage >= 1 && data.lastPage <= 10000 &&
+        data.totalPages is int && data.totalPages >= 1 && data.totalPages <= 10000 &&
+        data.currentChapter is int && data.currentChapter >= 1 && data.currentChapter <= 2000 &&
+        data.totalChapters is int && data.totalChapters >= 1 && data.totalChapters <= 2000 &&
+        data.percentComplete is int && data.percentComplete >= 0 && data.percentComplete <= 100 &&
+        data.minutesRead is int && data.minutesRead >= 0 && data.minutesRead <= 100000 &&
+        data.readingMode in ['page', 'vertical'] &&
+        (!('lastTtsPage' in data) || (data.lastTtsPage is int && data.lastTtsPage >= 1 && data.lastTtsPage <= 10000)) &&
+        (!('lastTtsIndex' in data) || (data.lastTtsIndex is int && data.lastTtsIndex >= 0 && data.lastTtsIndex <= 5000)) &&
+        (!('ttsSpeed' in data) || (data.ttsSpeed is number && data.ttsSpeed >= 0.5 && data.ttsSpeed <= 2.5)) &&
+        (!('ttsVolume' in data) || (data.ttsVolume is number && data.ttsVolume >= 0 && data.ttsVolume <= 1)) &&
+        data.lastReadAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFavoriteBook(data) {
+      return data.keys().hasAll(['userId', 'bookId', 'bookTitle', 'bookCategory', 'createdAt']) &&
+        data.keys().hasOnly(['userId', 'bookId', 'bookTitle', 'bookCategory', 'createdAt']) &&
+        isValidId(data.userId) &&
+        isValidId(data.bookId) &&
+        data.bookTitle is string && data.bookTitle.size() >= 1 && data.bookTitle.size() <= 180 &&
+        data.bookCategory in ['e-novel', 'meta-pop', 'komik'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidReadingActivity(data) {
+      return data.keys().hasAll([
+          'userId', 'bookId', 'bookTitle', 'bookCategory',
+          'actionType', 'pagesRead', 'minutesSpent', 'dateKey', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'bookId', 'bookTitle', 'bookCategory',
+          'actionType', 'pagesRead', 'minutesSpent', 'dateKey', 'createdAt'
+        ]) &&
+        isValidId(data.userId) &&
+        isValidId(data.bookId) &&
+        data.bookTitle is string && data.bookTitle.size() >= 1 && data.bookTitle.size() <= 180 &&
+        data.bookCategory in ['e-novel', 'meta-pop', 'komik'] &&
+        data.actionType in ['borrow', 'return', 'renew', 'read', 'complete'] &&
+        data.pagesRead is int && data.pagesRead >= 0 && data.pagesRead <= 10000 &&
+        data.minutesSpent is int && data.minutesSpent >= 0 && data.minutesSpent <= 1440 &&
+        data.dateKey is string && data.dateKey.size() >= 8 && data.dateKey.size() <= 16 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['userId', 'title', 'message', 'type', 'isRead', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'title', 'message', 'type', 'loanId', 'dedupKey', 'isRead', 'createdAt', 'updatedAt']) &&
+        isValidId(data.userId) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 600 &&
+        data.type in ['system', 'loan', 'due_soon', 'overdue', 'renewal', 'moderation', 'announcement'] &&
+        (!('loanId' in data) || (data.loanId is string && data.loanId.size() <= 128)) &&
+        (!('dedupKey' in data) || (data.dedupKey is string && data.dedupKey.size() <= 160)) &&
+        data.isRead is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNotificationDispatchLog(data) {
+      return data.keys().hasAll(['dedupKey', 'loanId', 'userId', 'kind', 'createdAt']) &&
+        data.keys().hasOnly(['dedupKey', 'loanId', 'userId', 'kind', 'createdAt']) &&
+        data.dedupKey is string && data.dedupKey.size() >= 3 && data.dedupKey.size() <= 160 &&
+        isValidId(data.loanId) &&
+        isValidId(data.userId) &&
+        data.kind in ['due_soon', 'due_today', 'overdue'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidContribution(data) {
+      return data.keys().hasAll([
+          'authorUid', 'authorName', 'title', 'category', 'genre',
+          'synopsis', 'manuscriptExcerpt', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'authorUid', 'authorName', 'title', 'category', 'genre', 'language',
+          'synopsis', 'manuscriptExcerpt', 'pdfStoragePath', 'coverStoragePath',
+          'status', 'reviewerNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+        data.category in ['e-novel', 'meta-pop', 'komik'] &&
+        data.genre is string && data.genre.size() >= 1 && data.genre.size() <= 60 &&
+        (!('language' in data) || (data.language is string && data.language.size() <= 40)) &&
+        data.synopsis is string && data.synopsis.size() >= 10 && data.synopsis.size() <= 2000 &&
+        data.manuscriptExcerpt is string && data.manuscriptExcerpt.size() >= 10 && data.manuscriptExcerpt.size() <= 10000 &&
+        (!('pdfStoragePath' in data) || (data.pdfStoragePath is string && data.pdfStoragePath.size() <= 500)) &&
+        (!('coverStoragePath' in data) || (data.coverStoragePath is string && data.coverStoragePath.size() <= 500)) &&
+        data.status in ['pending', 'revision_requested', 'approved', 'rejected'] &&
+        (!('reviewerNotes' in data) || (data.reviewerNotes is string && data.reviewerNotes.size() <= 500)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTranslation(data) {
+      return data.keys().hasAll([
+          'authorUid', 'authorName', 'bookId', 'bookTitle',
+          'targetLanguage', 'chapterNumber', 'translatedText', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'authorUid', 'authorName', 'bookId', 'bookTitle',
+          'sourceLanguage', 'targetLanguage', 'chapterNumber', 'translatedText', 'status',
+          'reviewerNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120 &&
+        isValidId(data.bookId) &&
+        data.bookTitle is string && data.bookTitle.size() >= 1 && data.bookTitle.size() <= 180 &&
+        (!('sourceLanguage' in data) || (data.sourceLanguage is string && data.sourceLanguage.size() <= 40)) &&
+        data.targetLanguage is string && data.targetLanguage.size() >= 2 && data.targetLanguage.size() <= 40 &&
+        data.chapterNumber is int && data.chapterNumber >= 1 && data.chapterNumber <= 2000 &&
+        data.translatedText is string && data.translatedText.size() >= 10 && data.translatedText.size() <= 15000 &&
+        data.status in ['draft', 'submitted', 'approved', 'rejected'] &&
+        (!('reviewerNotes' in data) || (data.reviewerNotes is string && data.reviewerNotes.size() <= 500)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidVoiceRecording(data) {
+      return data.keys().hasAll([
+          'authorUid', 'authorName', 'bookId', 'bookTitle',
+          'chapterNumber', 'durationSeconds', 'audioStoragePath', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'authorUid', 'authorName', 'sourceType', 'voiceActorName', 'language',
+          'bookId', 'bookTitle', 'chapterNumber', 'pageStart', 'pageEnd',
+          'durationSeconds', 'audioStoragePath', 'voiceNotes',
+          'consentGranted', 'consentNotes', 'isEnabled',
+          'status', 'reviewerNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120 &&
+        (!('sourceType' in data) || data.sourceType in ['meliorema_team', 'member_author']) &&
+        (!('voiceActorName' in data) || (data.voiceActorName is string && data.voiceActorName.size() <= 120)) &&
+        (!('language' in data) || (data.language is string && data.language.size() <= 40)) &&
+        isValidId(data.bookId) &&
+        data.bookTitle is string && data.bookTitle.size() >= 1 && data.bookTitle.size() <= 180 &&
+        data.chapterNumber is int && data.chapterNumber >= 1 && data.chapterNumber <= 2000 &&
+        (!('pageStart' in data) || (data.pageStart is int && data.pageStart >= 1 && data.pageStart <= 10000)) &&
+        (!('pageEnd' in data) || (data.pageEnd is int && data.pageEnd >= 1 && data.pageEnd <= 10000)) &&
+        data.durationSeconds is int && data.durationSeconds >= 1 && data.durationSeconds <= 36000 &&
+        data.audioStoragePath is string && data.audioStoragePath.size() >= 1 && data.audioStoragePath.size() <= 500 &&
+        (!('voiceNotes' in data) || (data.voiceNotes is string && data.voiceNotes.size() <= 500)) &&
+        (!('consentGranted' in data) || data.consentGranted is bool) &&
+        (!('consentNotes' in data) || (data.consentNotes is string && data.consentNotes.size() <= 400)) &&
+        (!('isEnabled' in data) || data.isEnabled is bool) &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        (!('reviewerNotes' in data) || (data.reviewerNotes is string && data.reviewerNotes.size() <= 500)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isOwner());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isOwner());
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().isActive == true &&
+        (incoming().role == 'member' || isBootstrappedOwner()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (
+            isOwner() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['role', 'isActive', 'displayName', 'bio', 'updatedAt'])
+          ) ||
+          (
+            request.auth.uid == userId &&
+            incoming().role == existing().role &&
+            incoming().isActive == existing().isActive &&
+            incoming().username == existing().username &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'bio', 'avatarUrl', 'googleLinked', 'authMethod', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+
+      match /private/info {
+        allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isOwner());
+        allow list: if false;
+        allow create, update: if isSignedIn() &&
+          isValidId(userId) &&
+          (request.auth.uid == userId || isOwner()) &&
+          isValidUserPrivateInfo(incoming()) &&
+          incoming().uid == userId &&
+          incoming().updatedAt == request.time;
+        allow delete: if false;
+      }
+    }
+
+    match /usernames/{username} {
+      allow get: if isValidUsername(username);
+      allow list: if false;
+      allow create: if isSignedIn() &&
+        isValidUsername(username) &&
+        !exists(/databases/$(database)/documents/usernames/$(username)) &&
+        isValidUsernameRegistry(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().username == username &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /collections/{bookId} {
+      allow get: if isValidId(bookId) && (existing().isPublished == true || isOwner());
+      allow list: if resource.data.isPublished == true || isOwner();
+
+      allow create: if isOwner() &&
+        isValidId(bookId) &&
+        isValidCollectionItem(incoming()) &&
+        incoming().id == bookId &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(bookId) &&
+        isValidCollectionItem(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (
+            isOwner() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'accessionNumber', 'title', 'authorName', 'authorUid', 'category', 'genre',
+              'synopsis', 'coverUrl', 'coverStoragePath', 'pdfStoragePath', 'audioStoragePath',
+              'language', 'pageCount', 'totalChapters', 'publishedYear',
+              'loanQuota', 'activeLoanCount', 'isPublished', 'isFeatured',
+              'availabilityStatus', 'updatedAt'
+            ])
+          ) ||
+          (
+            isActiveMemberOrAbove() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['activeLoanCount', 'updatedAt']) &&
+            incoming().activeLoanCount <= existing().loanQuota && (
+              (
+                incoming().activeLoanCount == existing().activeLoanCount + 1 &&
+                existing().isPublished == true &&
+                existing().availabilityStatus == 'available' &&
+                existsAfter(/databases/$(database)/documents/activeLoans/$(request.auth.uid + '_' + bookId))
+              ) ||
+              (
+                incoming().activeLoanCount == existing().activeLoanCount - 1 &&
+                !existsAfter(/databases/$(database)/documents/activeLoans/$(request.auth.uid + '_' + bookId))
+              )
+            )
+          )
+        );
+
+      allow delete: if isOwner() && isValidId(bookId);
+
+      match /chapters/{chapterId} {
+        allow get: if isActiveMemberOrAbove() && isValidId(bookId) && isValidId(chapterId);
+        allow list: if isActiveMemberOrAbove() && isValidId(bookId);
+        allow create, update: if isOwner() &&
+          isValidId(bookId) &&
+          isValidId(chapterId) &&
+          isValidCollectionChapter(incoming()) &&
+          incoming().updatedAt == request.time;
+        allow delete: if isOwner() && isValidId(bookId) && isValidId(chapterId);
+      }
+    }
+
+    match /loans/{loanId} {
+      allow get: if isSignedIn() && isValidId(loanId) && (existing().userId == request.auth.uid || isOwner());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isOwner());
+
+      allow create: if isActiveMemberOrAbove() &&
+        isValidId(loanId) &&
+        isValidLoanRecord(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'active' &&
+        incoming().renewalCount == 0 &&
+        exists(/databases/$(database)/documents/collections/$(incoming().bookId)) &&
+        existsAfter(/databases/$(database)/documents/activeLoans/$(request.auth.uid + '_' + incoming().bookId)) &&
+        incoming().borrowedAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(loanId) &&
+        isValidLoanRecord(incoming()) &&
+        incoming().transactionId == existing().transactionId &&
+        incoming().userId == existing().userId &&
+        incoming().bookId == existing().bookId &&
+        incoming().borrowedAt == existing().borrowedAt &&
+        incoming().updatedAt == request.time && (
+          isOwner() ||
+          (
+            existing().userId == request.auth.uid &&
+            existing().status == 'active' && (
+              (
+                incoming().status == 'returned' &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['status', 'returnedAt', 'updatedAt'])
+              ) ||
+              (
+                incoming().status == 'active' &&
+                incoming().renewalCount == existing().renewalCount + 1 &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['dueAt', 'renewalCount', 'renewalStatus', 'updatedAt'])
+              ) ||
+              (
+                incoming().status == 'active' &&
+                incoming().renewalStatus == 'pending' &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['renewalStatus', 'renewalReason', 'updatedAt'])
+              )
+            )
+          )
+        );
+
+      allow delete: if isOwner() && isValidId(loanId);
+    }
+
+    match /activeLoans/{activeLoanId} {
+      allow get: if isSignedIn() && isValidId(activeLoanId) && (existing().userId == request.auth.uid || isOwner());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isOwner());
+
+      allow create: if isActiveMemberOrAbove() &&
+        isValidId(activeLoanId) &&
+        isValidActiveLoanLock(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        activeLoanId == (request.auth.uid + '_' + incoming().bookId) &&
+        exists(/databases/$(database)/documents/collections/$(incoming().bookId)) &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(activeLoanId) && (existing().userId == request.auth.uid || isOwner());
+    }
+
+    match /librarySettings/{settingId} {
+      allow get: if settingId == 'policy';
+      allow list: if false;
+      allow create, update: if isOwner() &&
+        settingId == 'policy' &&
+        isValidLibraryPolicy(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /readingProgress/{progressId} {
+      allow get: if isSignedIn() && isValidId(progressId) && (existing().userId == request.auth.uid || isOwner());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isOwner());
+
+      allow create: if isActiveMemberOrAbove() &&
+        isValidId(progressId) &&
+        isValidReadingProgress(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        exists(/databases/$(database)/documents/collections/$(incoming().bookId)) &&
+        incoming().lastReadAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isActiveMemberOrAbove() &&
+        isValidId(progressId) &&
+        isValidReadingProgress(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().bookId == existing().bookId &&
+        (existing().userId == request.auth.uid || isOwner()) &&
+        incoming().lastReadAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'lastPage', 'totalPages', 'currentChapter', 'totalChapters',
+          'percentComplete', 'minutesRead', 'readingMode',
+          'lastTtsPage', 'lastTtsIndex', 'ttsSpeed', 'ttsVolume',
+          'lastReadAt', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner() && isValidId(progressId);
+    }
+
+    match /favorites/{favoriteId} {
+      allow get: if isSignedIn() && isValidId(favoriteId) && (existing().userId == request.auth.uid || isOwner());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isOwner());
+
+      allow create: if isActiveMemberOrAbove() &&
+        isValidId(favoriteId) &&
+        isValidFavoriteBook(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        favoriteId == (request.auth.uid + '_' + incoming().bookId) &&
+        exists(/databases/$(database)/documents/collections/$(incoming().bookId)) &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(favoriteId) && (existing().userId == request.auth.uid || isOwner());
+    }
+
+    match /readingActivities/{activityId} {
+      allow get: if isSignedIn() && isValidId(activityId) && (existing().userId == request.auth.uid || isOwner());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isOwner());
+
+      allow create: if isActiveMemberOrAbove() &&
+        isValidId(activityId) &&
+        isValidReadingActivity(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isOwner() && isValidId(activityId);
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && isValidId(notificationId) && (existing().userId == request.auth.uid || isOwner());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isOwner());
+
+      allow create: if isSignedIn() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming()) &&
+        (
+          isOwner() ||
+          (incoming().userId == request.auth.uid && incoming().type in ['system', 'loan', 'due_soon', 'overdue', 'renewal'])
+        ) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isOwner() ||
+          (
+            existing().userId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['isRead', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isOwner() && isValidId(notificationId);
+    }
+
+    match /notificationDispatchLogs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && (existing().userId == request.auth.uid || isOwner());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isOwner());
+
+      allow create: if isSignedIn() &&
+        isValidId(logId) &&
+        !exists(/databases/$(database)/documents/notificationDispatchLogs/$(logId)) &&
+        isValidNotificationDispatchLog(incoming()) &&
+        (isOwner() || incoming().userId == request.auth.uid) &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isOwner() && isValidId(logId);
+    }
+
+    match /contributions/{contributionId} {
+      allow get: if isSignedIn() && isValidId(contributionId) && (existing().authorUid == request.auth.uid || isOwner());
+      allow list: if isSignedIn() && (resource.data.authorUid == request.auth.uid || isOwner());
+
+      allow create: if isMemberAuthorOrOwner() &&
+        isValidId(contributionId) &&
+        isValidContribution(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(contributionId) &&
+        isValidContribution(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isOwner() ||
+          (
+            isMemberAuthorOrOwner() &&
+            existing().authorUid == request.auth.uid &&
+            existing().status in ['pending', 'revision_requested'] &&
+            incoming().status == 'pending' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'category', 'genre', 'language', 'synopsis', 'manuscriptExcerpt',
+              'pdfStoragePath', 'coverStoragePath', 'status', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isOwner() && isValidId(contributionId);
+    }
+
+    match /translations/{translationId} {
+      allow get: if isSignedIn() && isValidId(translationId) && (existing().authorUid == request.auth.uid || isOwner());
+      allow list: if isSignedIn() && (resource.data.authorUid == request.auth.uid || isOwner());
+
+      allow create: if isMemberAuthorOrOwner() &&
+        isValidId(translationId) &&
+        isValidTranslation(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().status in ['draft', 'submitted'] &&
+        exists(/databases/$(database)/documents/collections/$(incoming().bookId)) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(translationId) &&
+        isValidTranslation(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().bookId == existing().bookId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isOwner() ||
+          (
+            isMemberAuthorOrOwner() &&
+            existing().authorUid == request.auth.uid &&
+            existing().status in ['draft', 'submitted'] &&
+            incoming().status in ['draft', 'submitted'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'sourceLanguage', 'targetLanguage', 'chapterNumber', 'translatedText', 'status', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isOwner() && isValidId(translationId);
+    }
+
+    match /voiceRecordings/{voiceId} {
+      allow get: if isSignedIn() && isValidId(voiceId) && (
+        existing().authorUid == request.auth.uid ||
+        isOwner() ||
+        (isActiveMemberOrAbove() && existing().status == 'approved' && existing().isEnabled == true)
+      );
+      allow list: if isSignedIn() && (
+        resource.data.authorUid == request.auth.uid ||
+        isOwner() ||
+        (isActiveMemberOrAbove() && resource.data.status == 'approved' && resource.data.isEnabled == true)
+      );
+
+      allow create: if isMemberAuthorOrOwner() &&
+        isValidId(voiceId) &&
+        isValidVoiceRecording(incoming()) &&
+        exists(/databases/$(database)/documents/collections/$(incoming().bookId)) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isOwner() ||
+          (
+            incoming().authorUid == request.auth.uid &&
+            incoming().status == 'pending' &&
+            incoming().consentGranted == true &&
+            (!('isEnabled' in incoming()) || incoming().isEnabled == false)
+          )
+        );
+
+      allow update: if isSignedIn() &&
+        isValidId(voiceId) &&
+        isValidVoiceRecording(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().bookId == existing().bookId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isOwner() ||
+          (
+            isMemberAuthorOrOwner() &&
+            existing().authorUid == request.auth.uid &&
+            existing().status == 'pending' &&
+            incoming().status == 'pending' &&
+            incoming().consentGranted == true &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'voiceActorName', 'language', 'chapterNumber', 'pageStart', 'pageEnd',
+              'durationSeconds', 'audioStoragePath', 'voiceNotes',
+              'consentGranted', 'consentNotes', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isSignedIn() && isValidId(voiceId) && (
+        isOwner() ||
+        (isMemberAuthorOrOwner() && existing().authorUid == request.auth.uid && existing().status != 'approved')
+      );
+    }
+  }
+}

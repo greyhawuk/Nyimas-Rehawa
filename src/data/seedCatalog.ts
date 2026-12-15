@@ -1,0 +1,302 @@
+import type { CollectionChapter, CollectionItem } from '../types/library';
+
+export const HERO_LIBRARY_IMAGE =
+  '/src/assets/images/hero_meliorema_library_1797355762881.jpg';
+
+export const CURATED_MELIOREMA_CATALOG: CollectionItem[] = [
+  {
+    id: 'enovel-senja-nusantara',
+    accessionNumber: 'MLR-EN-2026-01',
+    title: 'Senja di Lereng Vulkanik',
+    authorName: 'Nadia Kusuma',
+    category: 'e-novel',
+    genre: 'Sastra Sejarah',
+    synopsis:
+      'Di sebuah balai arsip kecil di lereng gunung berapi yang diselimuti kabut senja, seorang juru tulis menemukan buku catatan pelayaran abad ke-19 yang mengubah peta ingatan keluarganya.',
+    coverUrl: '/src/assets/images/cover_enovel_senja_1797355763189.jpg',
+    pdfStoragePath: 'pdfs/enovel-senja-nusantara.pdf',
+    audioStoragePath: 'audio/enovel-senja-nusantara-ch1.mp3',
+    language: 'Bahasa Indonesia',
+    pageCount: 284,
+    totalChapters: 3,
+    publishedYear: 2025,
+    loanQuota: 5,
+    activeLoanCount: 0,
+    isPublished: true,
+    isFeatured: true,
+    availabilityStatus: 'available',
+    createdBy: 'meliorema-curatorial',
+  },
+  {
+    id: 'enovel-aksara-astrolab',
+    accessionNumber: 'MLR-EN-2026-02',
+    title: 'Kitab Astrolab & Daun Pakis',
+    authorName: 'Damar Wijaya',
+    category: 'e-novel',
+    genre: 'Fiksi Filosofis',
+    synopsis:
+      'Sebuah korespondensi sunyi antara ahli botani dan pembuat jam kuningan mengenai waktu, kesabaran, dan bahasa tumbuhan yang terawetkan di antara lembaran linen.',
+    coverUrl: '/src/assets/images/cover_enovel_aksara_1797355763997.jpg',
+    pdfStoragePath: 'pdfs/enovel-aksara-astrolab.pdf',
+    language: 'Bahasa Indonesia',
+    pageCount: 312,
+    totalChapters: 3,
+    publishedYear: 2026,
+    loanQuota: 5,
+    activeLoanCount: 0,
+    isPublished: true,
+    isFeatured: false,
+    availabilityStatus: 'available',
+    createdBy: 'meliorema-curatorial',
+  },
+  {
+    id: 'enovel-surat-hujan',
+    accessionNumber: 'MLR-EN-2026-03',
+    title: 'Surat-Surat dari Dermaga Kabut',
+    authorName: 'Larasati Mahardika',
+    category: 'e-novel',
+    genre: 'Drama Literer',
+    synopsis:
+      'Kumpulan fragmen surat yang tidak pernah dikirimkan dari sebuah kota pelabuhan tua, merangkai kisah persahabatan tiga generasi penjaga mercusuar.',
+    language: 'Bahasa Indonesia',
+    pageCount: 228,
+    totalChapters: 2,
+    publishedYear: 2024,
+    loanQuota: 4,
+    activeLoanCount: 0,
+    isPublished: true,
+    isFeatured: false,
+    availabilityStatus: 'available',
+    createdBy: 'meliorema-curatorial',
+  },
+  {
+    id: 'metapop-trem-empat-belas',
+    accessionNumber: 'MLR-MP-2026-01',
+    title: 'Trem Pukul Empat Belas',
+    authorName: 'Raka Pratama',
+    category: 'meta-pop',
+    genre: 'Fiksi Urban',
+    synopsis:
+      'Setiap kali hujan turun tepat pukul dua siang, jalur trem nomor 14 membelok ke distrik kota yang hanya diingat oleh para pembaca novel larut malam.',
+    coverUrl: '/src/assets/images/cover_metapop_kota_1797355764492.jpg',
+    pdfStoragePath: 'pdfs/metapop-trem-empat-belas.pdf',
+    audioStoragePath: 'audio/metapop-trem-ch1.mp3',
+    language: 'Bahasa Indonesia',
+    pageCount: 210,
+    totalChapters: 3,
+    publishedYear: 2026,
+    loanQuota: 6,
+    activeLoanCount: 0,
+    isPublished: true,
+    isFeatured: true,
+    availabilityStatus: 'available',
+    createdBy: 'meliorema-curatorial',
+  },
+  {
+    id: 'metapop-frekuensi-pita',
+    accessionNumber: 'MLR-MP-2026-02',
+    title: 'Frekuensi Pita Magnetik',
+    authorName: 'Kiran Adiwijaya',
+    category: 'meta-pop',
+    genre: 'Meta-Fiksi Spekulatif',
+    synopsis:
+      'Sebuah kaset rekaman radio tengah malam menyimpan catatan kaki dari cerita yang menulis dirinya sendiri setiap kali diputar ulang oleh pendengar baru.',
+    coverUrl: '/src/assets/images/cover_metapop_frekuensi_1797355764440.jpg',
+    pdfStoragePath: 'pdfs/metapop-frekuensi-pita.pdf',
+    language: 'Bahasa Indonesia',
+    pageCount: 196,
+    totalChapters: 2,
+    publishedYear: 2025,
+    loanQuota: 5,
+    activeLoanCount: 0,
+    isPublished: true,
+    isFeatured: false,
+    availabilityStatus: 'available',
+    createdBy: 'meliorema-curatorial',
+  },
+  {
+    id: 'metapop-katalog-mimpi',
+    accessionNumber: 'MLR-MP-2026-03',
+    title: 'Indeks Kafein & Epilog',
+    authorName: 'Tania Setyawati',
+    category: 'meta-pop',
+    genre: 'Satire Pop',
+    synopsis:
+      'Novel modular dengan bab yang dapat dibaca secara acak tentang seorang editor muda yang mengarsipkan draf-draf akhir cerita yang ditinggalkan penulisnya.',
+    language: 'Indonesia / English',
+    pageCount: 174,
+    totalChapters: 2,
+    publishedYear: 2026,
+    loanQuota: 5,
+    activeLoanCount: 0,
+    isPublished: true,
+    isFeatured: false,
+    availabilityStatus: 'available',
+    createdBy: 'meliorema-curatorial',
+  },
+  {
+    id: 'komik-penjaga-lentera',
+    accessionNumber: 'MLR-KM-2026-01',
+    title: 'Penjaga Lentera Lontar',
+    authorName: 'Sari Wulandari',
+    category: 'komik',
+    genre: 'Petualangan Arsip',
+    synopsis:
+      'Komik ilustrasi tangan tentang Nala, seorang juru rawat gulungan lontar yang menelusuri ruang arsip bawah tanah untuk menyelamatkan manuskrip yang memudar.',
+    coverUrl: '/src/assets/images/cover_komik_pendekar_1797355765869.jpg',
+    pdfStoragePath: 'pdfs/komik-penjaga-lentera.pdf',
+    language: 'Bahasa Indonesia',
+    pageCount: 144,
+    totalChapters: 3,
+    publishedYear: 2025,
+    loanQuota: 5,
+    activeLoanCount: 0,
+    isPublished: true,
+    isFeatured: true,
+    availabilityStatus: 'available',
+    createdBy: 'meliorema-curatorial',
+  },
+  {
+    id: 'komik-kronik-gerabah',
+    accessionNumber: 'MLR-KM-2026-02',
+    title: 'Kronik Studio Gerabah',
+    authorName: 'Bima Hartono',
+    category: 'komik',
+    genre: 'Irisan Kehidupan',
+    synopsis:
+      'Kisah visual empat musim di sebuah desa pengrajin tanah liat yang bertransformasi menjadi ruang baca komunitas terbuka.',
+    language: 'Bahasa Indonesia',
+    pageCount: 112,
+    totalChapters: 2,
+    publishedYear: 2024,
+    loanQuota: 4,
+    activeLoanCount: 0,
+    isPublished: true,
+    isFeatured: false,
+    availabilityStatus: 'available',
+    createdBy: 'meliorema-curatorial',
+  },
+  {
+    id: 'komik-observatorium-hujan',
+    accessionNumber: 'MLR-KM-2026-03',
+    title: 'Observatorium Musim Hujan',
+    authorName: 'Maya Lestari',
+    category: 'komik',
+    genre: 'Misteri Grafis',
+    synopsis:
+      'Novel grafis bernuansa monokrom-sepia mengenai dua astronom amatir yang mencatat pesan rahasia di balik pola awan monsun.',
+    language: 'Bahasa Indonesia',
+    pageCount: 136,
+    totalChapters: 2,
+    publishedYear: 2026,
+    loanQuota: 5,
+    activeLoanCount: 0,
+    isPublished: true,
+    isFeatured: false,
+    availabilityStatus: 'available',
+    createdBy: 'meliorema-curatorial',
+  },
+];
+
+export const CURATED_CHAPTERS_BY_BOOK: Record<string, CollectionChapter[]> = {
+  'enovel-senja-nusantara': [
+    {
+      id: 'ch-1',
+      chapterNumber: 1,
+      title: 'Bab 1: Kabut di Atas Meja Katalog',
+      estimatedMinutes: 8,
+      content:
+        'Pukul lima sore di lereng selatan, udara selalu membawa bau belerang lembut bercampur kertas tua. Di meja kayu jati yang sedikit miring, Aruna membuka kotak seng berisi bundel surat berikat benang rami.\n\nSetiap lembar catatan pelayaran itu ditulis dengan tinta hitam yang kini memudar menjadi cokelat sepia. Di sudut kanan atas, tertera cap kecil bertuliskan "Meliorema — Ruang Simpan III".\n\nIa menarik napas panjang, menyalakan lampu kuningan di samping jendela, lalu mulai menyalin baris pertama ke buku register baru. Di luar, bayangan puncak gunung mulai tenggelam dalam lembayung.',
+    },
+    {
+      id: 'ch-2',
+      chapterNumber: 2,
+      title: 'Bab 2: Peta Tanpa Garis Pantai',
+      estimatedMinutes: 10,
+      content:
+        'Pada halaman keempat belas, gambar peta tidak lagi mencantumkan pelabuhan dagang sebagaimana peta kolonial lazimnya. Sebaliknya, sang penulis terdahulu menandai lokasi-lokasi tempat perahu singgah hanya untuk bertukar cerita dan bibit tanaman.\n\nAruna menyadari bahwa perjalanan ini bukan ekspedisi niaga, melainkan pelayaran pengumpulan naskah lisan yang hendak diselamatkan sebelum musim badai tiba.',
+    },
+    {
+      id: 'ch-3',
+      chapterNumber: 3,
+      title: 'Bab 3: Lampu di Dermaga Selatan',
+      estimatedMinutes: 9,
+      content:
+        'Keesokan paginya, kabut turun lebih tipis. Dari teras balai arsip, garis laut di kejauhan tampak seperti lembaran perak. Aruna menutup kitab catatan itu perlahan, menyadari bahwa tugas seorang penjaga arsip bukan memiliki masa lalu, melainkan memastikan suaranya tetap terbaca oleh generasi berikutnya.',
+    },
+  ],
+  'metapop-trem-empat-belas': [
+    {
+      id: 'ch-1',
+      chapterNumber: 1,
+      title: 'Bab 1: Penumpang di Pemberhentian Keempat',
+      estimatedMinutes: 7,
+      content:
+        'Jam dinding stasiun berhenti tepat di angka 14:00 saat rintik pertama menyentuh aspal basah. Trem berwarna kuning gading itu datang tanpa suara derit besi.\n\nDi dalamnya, tidak ada iklan atau papan pengumuman—hanya rak-rak tipis berisi novel saku yang tiap halaman terakhirnya dibiarkan kosong untuk diisi catatan penumpang.',
+    },
+    {
+      id: 'ch-2',
+      chapterNumber: 2,
+      title: 'Bab 2: Catatan Kaki di Jendela Kaca',
+      estimatedMinutes: 8,
+      content:
+        'Seseorang menuliskan kalimat di embun kaca jendela: "Setiap kota memiliki satu jalur trem yang tidak tercantum dalam peta resmi, agar orang-orang yang lelah memiliki tempat untuk membaca sampai hujan reda."',
+    },
+    {
+      id: 'ch-3',
+      chapterNumber: 3,
+      title: 'Bab 3: Tiket Kembali ke Senja',
+      estimatedMinutes: 9,
+      content:
+        'Ketika trem berhenti di persimpangan utama, langit sudah bersih kembali. Raka menggenggam buku saku yang kini memuat namanya di halaman kolofon—sebuah pengingat bahwa pembaca selalu ikut menulis ulang kota yang ia tinggali.',
+    },
+  ],
+  'komik-penjaga-lentera': [
+    {
+      id: 'ch-1',
+      chapterNumber: 1,
+      title: 'Episode 1: Ruang Gulungan Bawah Tanah',
+      estimatedMinutes: 6,
+      content:
+        '[PANEL 1 — Sudut Lebar] Lorong batu melengkung di bawah balai pustaka tua. Cahaya hangat berasal dari satu lentera kuningan yang diangkat oleh Nala.\n\n[PANEL 2 — Close-Up] Tangan Nala memeriksa segel bambu pada rak bernomor "MLR-ARK-09". Debu tipis melayang di sinar lentera.\n\n[PANEL 3 — Dialog] Nala: "Gulungan yang satu ini belum tercatat di indeks utama. Tinta emasnya masih utuh—kita harus membawanya ke ruang restorasi sebelum fajar."',
+    },
+    {
+      id: 'ch-2',
+      chapterNumber: 2,
+      title: 'Episode 2: Bahasa Piktogram Hujan',
+      estimatedMinutes: 7,
+      content:
+        '[PANEL 1 — Tengah] Meja restorasi diterangi dua lampu meja. Di atas kain beludru hijau tua, lembaran lontar digelar perlahan.\n\n[PANEL 2 — Detail] Simbol gelombang air sejajar dengan motif daun pakis, menandakan sistem kalender tanam kuno.\n\n[PANEL 3 — Dialog] Arsiparis Senior: "Bukan sekadar cerita rakyat, Nala. Ini panduan menjaga mata air desa selama tiga ratus tahun."',
+    },
+    {
+      id: 'ch-3',
+      chapterNumber: 3,
+      title: 'Episode 3: Cahaya untuk Pembaca Baru',
+      estimatedMinutes: 6,
+      content:
+        '[PANEL 1 — Panorama] Pagi hari di ruang baca Perpustakaan Meliorema. Salinan digital dan transliterasi naskah kini tersedia di layar pembaca untuk dipelajari siapa saja.\n\n[PANEL 2 — Penutup] Nala meletakkan lenteranya di ambang jendela, menatap para pembaca muda yang membuka bab pertama.',
+    },
+  ],
+};
+
+export function getFallbackChaptersForBook(book: CollectionItem): CollectionChapter[] {
+  if (CURATED_CHAPTERS_BY_BOOK[book.id]) {
+    return CURATED_CHAPTERS_BY_BOOK[book.id];
+  }
+  return [
+    {
+      id: 'ch-1',
+      chapterNumber: 1,
+      title: `Bab 1: Pembuka — ${book.title}`,
+      estimatedMinutes: 7,
+      content: `${book.synopsis}\n\nNaskah digital ini diarsipkan dalam koleksi ${book.category.toUpperCase()} Perpustakaan Meliorema (Nomor Akses ${book.accessionNumber}) oleh ${book.authorName}. Gunakan ruang baca digital ini untuk menelusuri alur karya secara nyaman dengan tipografi editorial yang ramah mata.`,
+    },
+    {
+      id: 'ch-2',
+      chapterNumber: 2,
+      title: `Bab 2: Lanjutan — ${book.title}`,
+      estimatedMinutes: 8,
+      content: `Di bagian kedua ini, alur cerita karya ${book.authorName} memperdalam latar tempat, konflik batin tokoh, serta catatan kebudayaan yang menjadi ciri khas koleksi ${book.genre} di Perpustakaan Meliorema.`,
+    },
+  ];
+}

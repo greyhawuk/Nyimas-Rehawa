@@ -1,0 +1,372 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public-safe member identity and RBAC role profile for Perpustakaan Meliorema.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\.\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["member", "member_author", "owner"] },
+        "bio": { "type": "string", "maxLength": 500 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "googleLinked": { "type": "boolean" },
+        "authMethod": { "type": "string", "enum": ["google", "password", "linked"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "role", "googleLinked", "authMethod", "isActive", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document containing email and recovery contact details.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "recoveryEmail": { "type": "string", "maxLength": 160 },
+        "preferredLanguage": { "type": "string", "enum": ["id", "en"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "preferredLanguage", "updatedAt"]
+    },
+    "UsernameRegistry": {
+      "title": "UsernameRegistry",
+      "description": "Non-PII username uniqueness reservation mapped to uid.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\.\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "createdAt"]
+    },
+    "CollectionItem": {
+      "title": "CollectionItem",
+      "description": "Catalog record for E-Novel, Novel Meta Pop, and Komik collections with quota and publication status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accessionNumber": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "enum": ["e-novel", "meta-pop", "komik"] },
+        "genre": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "synopsis": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "coverUrl": { "type": "string", "maxLength": 500 },
+        "coverStoragePath": { "type": "string", "maxLength": 500 },
+        "pdfStoragePath": { "type": "string", "maxLength": 500 },
+        "audioStoragePath": { "type": "string", "maxLength": 500 },
+        "language": { "type": "string", "maxLength": 40 },
+        "pageCount": { "type": "integer" },
+        "totalChapters": { "type": "integer" },
+        "publishedYear": { "type": "integer" },
+        "loanQuota": { "type": "integer" },
+        "activeLoanCount": { "type": "integer" },
+        "isPublished": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "availabilityStatus": { "type": "string", "enum": ["available", "restricted", "archived"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "accessionNumber", "title", "authorName", "category", "genre",
+        "synopsis", "language", "pageCount", "totalChapters", "publishedYear",
+        "loanQuota", "activeLoanCount", "isPublished", "isFeatured",
+        "availabilityStatus", "createdBy", "createdAt", "updatedAt"
+      ]
+    },
+    "CollectionChapter": {
+      "title": "CollectionChapter",
+      "description": "Authenticated-only chapter prose or comic panel payload inside a collection.",
+      "type": "object",
+      "properties": {
+        "chapterNumber": { "type": "integer" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 50000 },
+        "estimatedMinutes": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chapterNumber", "title", "content", "estimatedMinutes", "updatedAt"]
+    },
+    "LoanRecord": {
+      "title": "LoanRecord",
+      "description": "Transactional borrowing record for a digital collection item.",
+      "type": "object",
+      "properties": {
+        "transactionId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookTitle": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "bookCategory": { "type": "string", "enum": ["e-novel", "meta-pop", "komik"] },
+        "status": { "type": "string", "enum": ["active", "returned"] },
+        "renewalCount": { "type": "integer" },
+        "renewalStatus": { "type": "string", "enum": ["none", "pending", "approved", "rejected"] },
+        "renewalReason": { "type": "string", "maxLength": 300 },
+        "borrowedAt": { "type": "string", "format": "date-time" },
+        "dueAt": { "type": "string", "format": "date-time" },
+        "returnedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["transactionId", "userId", "bookId", "bookTitle", "bookCategory", "status", "renewalCount", "borrowedAt", "dueAt", "updatedAt"]
+    },
+    "ActiveLoanLock": {
+      "title": "ActiveLoanLock",
+      "description": "Atomic lock document (uid_bookId) preventing duplicate concurrent loans for the same book.",
+      "type": "object",
+      "properties": {
+        "loanId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["loanId", "userId", "bookId", "createdAt"]
+    },
+    "LibraryPolicy": {
+      "title": "LibraryPolicy",
+      "description": "Owner-configured global borrowing duration, book limits, renewal rules, and automated reminder settings.",
+      "type": "object",
+      "properties": {
+        "defaultLoanDays": { "type": "integer" },
+        "maxBooksPerMember": { "type": "integer" },
+        "maxRenewals": { "type": "integer" },
+        "renewalDays": { "type": "integer" },
+        "reminderDaysBeforeDue": { "type": "integer" },
+        "enableDueReminders": { "type": "boolean" },
+        "enableOverdueAlerts": { "type": "boolean" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["defaultLoanDays", "maxBooksPerMember", "maxRenewals", "renewalDays", "updatedBy", "updatedAt"]
+    },
+    "ReadingProgress": {
+      "title": "ReadingProgress",
+      "description": "Tracks member PDF page progress, TTS resume coordinates, reading mode, and reading recap metrics.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookTitle": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "bookCategory": { "type": "string", "enum": ["e-novel", "meta-pop", "komik"] },
+        "lastPage": { "type": "integer" },
+        "totalPages": { "type": "integer" },
+        "currentChapter": { "type": "integer" },
+        "totalChapters": { "type": "integer" },
+        "percentComplete": { "type": "integer" },
+        "minutesRead": { "type": "integer" },
+        "readingMode": { "type": "string", "enum": ["page", "vertical"] },
+        "lastTtsPage": { "type": "integer" },
+        "lastTtsIndex": { "type": "integer" },
+        "ttsSpeed": { "type": "number" },
+        "ttsVolume": { "type": "number" },
+        "lastReadAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "bookId", "bookTitle", "bookCategory",
+        "lastPage", "totalPages", "currentChapter", "totalChapters",
+        "percentComplete", "minutesRead", "readingMode", "lastReadAt", "updatedAt"
+      ]
+    },
+    "FavoriteBook": {
+      "title": "FavoriteBook",
+      "description": "Member favorite collection bookmark.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookTitle": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "bookCategory": { "type": "string", "enum": ["e-novel", "meta-pop", "komik"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "bookId", "bookTitle", "bookCategory", "createdAt"]
+    },
+    "ReadingActivity": {
+      "title": "ReadingActivity",
+      "description": "Chronological activity log for borrowing, returning, renewing, and reading sessions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookTitle": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "bookCategory": { "type": "string", "enum": ["e-novel", "meta-pop", "komik"] },
+        "actionType": { "type": "string", "enum": ["borrow", "return", "renew", "read", "complete"] },
+        "pagesRead": { "type": "integer" },
+        "minutesSpent": { "type": "integer" },
+        "dateKey": { "type": "string", "minLength": 8, "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "bookId", "bookTitle", "bookCategory", "actionType", "pagesRead", "minutesSpent", "dateKey", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "User notification record for loans, reminders, renewals, moderation updates, and announcements.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "type": { "type": "string", "enum": ["system", "loan", "due_soon", "overdue", "renewal", "moderation", "announcement"] },
+        "loanId": { "type": "string", "maxLength": 128 },
+        "dedupKey": { "type": "string", "maxLength": 160 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "type", "isRead", "createdAt", "updatedAt"]
+    },
+    "NotificationDispatchLog": {
+      "title": "NotificationDispatchLog",
+      "description": "Deduplication log ensuring automated due/overdue reminders are never sent twice for the same milestone.",
+      "type": "object",
+      "properties": {
+        "dedupKey": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "loanId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["due_soon", "due_today", "overdue"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dedupKey", "loanId", "userId", "kind", "createdAt"]
+    },
+    "AuthorContribution": {
+      "title": "AuthorContribution",
+      "description": "Manuscript or comic work submitted by a Member Author for moderation.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "category": { "type": "string", "enum": ["e-novel", "meta-pop", "komik"] },
+        "genre": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "language": { "type": "string", "maxLength": 40 },
+        "synopsis": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "manuscriptExcerpt": { "type": "string", "minLength": 10, "maxLength": 10000 },
+        "pdfStoragePath": { "type": "string", "maxLength": 500 },
+        "coverStoragePath": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "revision_requested", "approved", "rejected"] },
+        "reviewerNotes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "title", "category", "genre", "synopsis", "manuscriptExcerpt", "status", "createdAt", "updatedAt"]
+    },
+    "TranslationSubmission": {
+      "title": "TranslationSubmission",
+      "description": "Translation contribution submitted by a Member Author.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "bookId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookTitle": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "sourceLanguage": { "type": "string", "maxLength": 40 },
+        "targetLanguage": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "chapterNumber": { "type": "integer" },
+        "translatedText": { "type": "string", "minLength": 10, "maxLength": 15000 },
+        "status": { "type": "string", "enum": ["draft", "submitted", "approved", "rejected"] },
+        "reviewerNotes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "bookId", "bookTitle", "targetLanguage", "chapterNumber", "translatedText", "status", "createdAt", "updatedAt"]
+    },
+    "VoiceRecordingSubmission": {
+      "title": "VoiceRecordingSubmission",
+      "description": "Human narration or voice recording metadata contributed by Tim Meliorema or Member Author.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "sourceType": { "type": "string", "enum": ["meliorema_team", "member_author"] },
+        "voiceActorName": { "type": "string", "maxLength": 120 },
+        "language": { "type": "string", "maxLength": 40 },
+        "bookId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookTitle": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "chapterNumber": { "type": "integer" },
+        "pageStart": { "type": "integer" },
+        "pageEnd": { "type": "integer" },
+        "durationSeconds": { "type": "integer" },
+        "audioStoragePath": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "voiceNotes": { "type": "string", "maxLength": 500 },
+        "consentGranted": { "type": "boolean" },
+        "consentNotes": { "type": "string", "maxLength": 400 },
+        "isEnabled": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewerNotes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "bookId", "bookTitle", "chapterNumber", "durationSeconds", "audioStoragePath", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Member profiles and RBAC roles (non-PII)."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII document for email and recovery contacts."
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameRegistry" },
+      "description": "Username uniqueness registry mapped to user UID."
+    },
+    "/collections/{bookId}": {
+      "schema": { "$ref": "#/entities/CollectionItem" },
+      "description": "Catalog of E-Novel, Novel Meta Pop, and Komik with quota and publication state."
+    },
+    "/collections/{bookId}/chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/CollectionChapter" },
+      "description": "Authenticated Member-only chapters inside each book."
+    },
+    "/loans/{loanId}": {
+      "schema": { "$ref": "#/entities/LoanRecord" },
+      "description": "Transactional borrowing and return records."
+    },
+    "/activeLoans/{activeLoanId}": {
+      "schema": { "$ref": "#/entities/ActiveLoanLock" },
+      "description": "Atomic concurrency lock preventing duplicate active loans per user and book."
+    },
+    "/librarySettings/{settingId}": {
+      "schema": { "$ref": "#/entities/LibraryPolicy" },
+      "description": "Global borrowing duration, quota, renewal, and reminder settings managed by Owner."
+    },
+    "/readingProgress/{progressId}": {
+      "schema": { "$ref": "#/entities/ReadingProgress" },
+      "description": "Member PDF page progress, TTS playback bookmark, and reading history state."
+    },
+    "/favorites/{favoriteId}": {
+      "schema": { "$ref": "#/entities/FavoriteBook" },
+      "description": "Member favorite book bookmarks."
+    },
+    "/readingActivities/{activityId}": {
+      "schema": { "$ref": "#/entities/ReadingActivity" },
+      "description": "Chronological member borrowing and reading activity feed."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Member notifications for loans, reminders, renewals, and moderation."
+    },
+    "/notificationDispatchLogs/{logId}": {
+      "schema": { "$ref": "#/entities/NotificationDispatchLog" },
+      "description": "Deduplication logs preventing repeated automated reminder dispatches."
+    },
+    "/contributions/{contributionId}": {
+      "schema": { "$ref": "#/entities/AuthorContribution" },
+      "description": "Member Author manuscript submissions and moderation queue."
+    },
+    "/translations/{translationId}": {
+      "schema": { "$ref": "#/entities/TranslationSubmission" },
+      "description": "Member Author translation contributions."
+    },
+    "/voiceRecordings/{voiceId}": {
+      "schema": { "$ref": "#/entities/VoiceRecordingSubmission" },
+      "description": "Human narration voice recordings managed by Owner and contributed by Member Authors."
+    }
+  }
+}

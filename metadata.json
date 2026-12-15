@@ -1,0 +1,6 @@
+{
+  "name": "Perpustakaan Meliorema",
+  "description": "Perpustakaan digital elegan untuk koleksi E-Novel, Novel Meta Pop, dan Komik dengan autentikasi Firebase dan kontrol akses berbasis peran.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
