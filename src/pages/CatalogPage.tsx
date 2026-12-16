@@ -82,20 +82,20 @@ export function CatalogPage({
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-10 space-y-8">
-      <div className="border-b border-[#E5D9EC] pb-6 space-y-2">
+      <div className="border-b border-[#DCE3D7] pb-6 space-y-2">
         <p className="text-xs uppercase tracking-widest text-[#655576]">
           Indeks Pustaka Digital
         </p>
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#2A173B]">
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#1D352B]">
           {pageHeading}
         </h1>
-        <p className="text-sm sm:text-base text-[#5E4D6E] max-w-2xl">
+        <p className="text-sm sm:text-base text-[#496356] max-w-2xl">
           {pageSubtitle}
         </p>
       </div>
 
       {/* Filter & Search Toolbar */}
-      <div className="bg-white border border-[#E5D9EC] rounded-2xl p-4 sm:p-5 space-y-4">
+      <div className="bg-white border border-[#DCE3D7] rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
           <div className="relative flex-1">
             <label htmlFor="catalog-search" className="sr-only">
@@ -108,14 +108,14 @@ export function CatalogPage({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari judul buku, penulis, genre, atau nomor akses..."
-              className="w-full pl-10 pr-10 py-2.5 bg-[#F8F3F0] border border-[#DDD0E6] rounded-xl text-sm text-[#2A173B] placeholder:text-[#7F6E91] focus:outline-none focus:border-[#48246A]"
+              className="w-full pl-10 pr-10 py-2.5 bg-[#F6F3EA] border border-[#DDD0E6] rounded-xl text-sm text-[#1D352B] placeholder:text-[#7F6E91] focus:outline-none focus:border-[#285442]"
             />
             {searchQuery && (
               <button
                 type="button"
                 aria-label="Hapus kata kunci pencarian"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#655576] hover:text-[#2A173B] cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#655576] hover:text-[#1D352B] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -131,7 +131,7 @@ export function CatalogPage({
                 id="genre-filter"
                 value={selectedGenre}
                 onChange={(e) => setSelectedGenre(e.target.value)}
-                className="px-3 py-2 bg-[#F8F3F0] border border-[#DDD0E6] rounded-lg text-sm text-[#2A173B] focus:outline-none focus:border-[#48246A]"
+                className="px-3 py-2 bg-[#F6F3EA] border border-[#DDD0E6] rounded-lg text-sm text-[#1D352B] focus:outline-none focus:border-[#285442]"
               >
                 <option value="all">Semua Genre</option>
                 {genres.map((g) => (
@@ -150,7 +150,7 @@ export function CatalogPage({
                 id="sort-filter"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as 'newest' | 'featured' | 'title')}
-                className="px-3 py-2 bg-[#F8F3F0] border border-[#DDD0E6] rounded-lg text-sm text-[#2A173B] focus:outline-none focus:border-[#48246A]"
+                className="px-3 py-2 bg-[#F6F3EA] border border-[#DDD0E6] rounded-lg text-sm text-[#1D352B] focus:outline-none focus:border-[#285442]"
               >
                 <option value="newest">Terbaru</option>
                 <option value="featured">Koleksi Unggulan</option>
@@ -161,7 +161,7 @@ export function CatalogPage({
         </div>
 
         {!fixedCategory && (
-          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#E5D9EC]">
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#DCE3D7]">
             {CATEGORY_TABS.map((tab) => {
               const active = activeCategory === tab.key;
               return (
@@ -174,8 +174,8 @@ export function CatalogPage({
                   }}
                   className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-[#48246A] text-white'
-                      : 'bg-[#F3EBF8] text-[#4A385C] hover:bg-[#E6D9F0]'
+                      ? 'bg-[#285442] text-white'
+                      : 'bg-[#EEF3EB] text-[#4A385C] hover:bg-[#E6D9F0]'
                   }`}
                 >
                   {tab.label}
@@ -199,7 +199,7 @@ export function CatalogPage({
               setSelectedGenre('all');
               if (!fixedCategory) setSelectedCategory('all');
             }}
-            className="text-[#48246A] font-medium hover:underline cursor-pointer"
+            className="text-[#285442] font-medium hover:underline cursor-pointer"
           >
             Atur ulang filter
           </button>
@@ -212,20 +212,20 @@ export function CatalogPage({
           {[1, 2, 3].map((idx) => (
             <div
               key={idx}
-              className="h-[430px] bg-white border border-[#E5D9EC] rounded-xl p-4 animate-pulse"
+              className="h-[430px] bg-white border border-[#DCE3D7] rounded-xl p-4 animate-pulse"
             >
-              <div className="aspect-[3/4] w-full bg-[#F3EBF8] rounded-lg" />
-              <div className="h-4 bg-[#F3EBF8] rounded mt-4 w-2/3" />
-              <div className="h-5 bg-[#F3EBF8] rounded mt-2 w-4/5" />
+              <div className="aspect-[3/4] w-full bg-[#EEF3EB] rounded-lg" />
+              <div className="h-4 bg-[#EEF3EB] rounded mt-4 w-2/3" />
+              <div className="h-5 bg-[#EEF3EB] rounded mt-2 w-4/5" />
             </div>
           ))}
         </div>
       ) : filteredBooks.length === 0 ? (
-        <div className="bg-white border border-[#E5D9EC] rounded-xl p-12 text-center space-y-3">
-          <p className="font-display text-xl font-semibold text-[#2A173B]">
+        <div className="bg-white border border-[#DCE3D7] rounded-xl p-12 text-center space-y-3">
+          <p className="font-display text-xl font-semibold text-[#1D352B]">
             Tidak ada koleksi yang sesuai
           </p>
-          <p className="text-sm text-[#5E4D6E]">
+          <p className="text-sm text-[#496356]">
             Coba ubah kata kunci pencarian atau pilih kategori dan genre lain.
           </p>
         </div>

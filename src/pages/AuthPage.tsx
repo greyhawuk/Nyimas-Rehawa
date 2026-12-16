@@ -93,17 +93,17 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
   if (role !== 'guest') {
     return (
       <div className="max-w-lg mx-auto px-6 py-16">
-        <div className="bg-white border border-[#E5D9EC] rounded-xl p-8 text-center space-y-5">
-          <h1 className="font-display text-2xl font-semibold text-[#2A173B]">
+        <div className="bg-white border border-[#DCE3D7] rounded-xl p-8 text-center space-y-5">
+          <h1 className="font-display text-2xl font-semibold text-[#1D352B]">
             Anda Sudah Masuk
           </h1>
-          <p className="text-sm text-[#5E4D6E]">
+          <p className="text-sm text-[#496356]">
             Sesi keanggotaan Perpustakaan Meliorema Anda sedang aktif.
           </p>
           <button
             type="button"
             onClick={() => onNavigate(getDefaultDashboardRoute(role))}
-            className="px-5 py-2.5 bg-[#48246A] text-white text-sm font-medium rounded-lg hover:bg-[#371A53] transition-colors cursor-pointer"
+            className="px-5 py-2.5 bg-[#285442] text-white text-sm font-medium rounded-lg hover:bg-[#1E4032] transition-colors cursor-pointer"
           >
             Buka Dashboard Saya
           </button>
@@ -120,17 +120,17 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
           <p className="text-xs uppercase tracking-widest text-[#655576]">
             Gerbang Keanggotaan Meliorema
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#2A173B] text-balance">
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#1D352B] text-balance">
             Masuk untuk meminjam dan membaca koleksi.
           </h1>
-          <p className="text-sm text-[#5E4D6E] leading-relaxed">
+          <p className="text-sm text-[#496356] leading-relaxed">
             Gunakan akun Google untuk masuk secara instan, atau daftar dengan username dan
             kata sandi. Anggota dapat mengaitkan akun Google kapan saja di halaman profil
             sebagai metode masuk alternatif dan pemulihan.
           </p>
 
-          <div className="border-t border-[#E5D9EC] pt-5 space-y-2 text-xs text-[#655576]">
-            <p className="font-medium text-[#2A173B]">Keamanan & Hak Akses Terverifikasi</p>
+          <div className="border-t border-[#DCE3D7] pt-5 space-y-2 text-xs text-[#655576]">
+            <p className="font-medium text-[#1D352B]">Keamanan & Hak Akses Terverifikasi</p>
             <p>
               Pendaftaran baru otomatis ditetapkan sebagai Anggota (Member). Peran Member Author
               dan Administrator Utama dikelola secara aman oleh Owner melalui aturan basis data.
@@ -139,14 +139,14 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
         </div>
 
         {/* Right auth card */}
-        <div className="lg:col-span-7 bg-white border border-[#E5D9EC] rounded-xl p-6 sm:p-8 space-y-6">
+        <div className="lg:col-span-7 bg-white border border-[#DCE3D7] rounded-xl p-6 sm:p-8 space-y-6">
           {/* Primary Google Sign-In */}
           <div className="space-y-3">
             <button
               type="button"
               disabled={submitting}
               onClick={handleGoogleSignIn}
-              className="w-full py-3 px-4 bg-[#48246A] text-white text-sm font-medium rounded-lg hover:bg-[#371A53] disabled:opacity-50 transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
+              className="w-full py-3 px-4 bg-[#285442] text-white text-sm font-medium rounded-lg hover:bg-[#1E4032] disabled:opacity-50 transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
             >
               <LogIn className="w-4 h-4" />
               Masuk dengan Akun Google
@@ -157,20 +157,20 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
           </div>
 
           <div className="relative flex items-center py-1">
-            <div className="flex-grow border-t border-[#E5D9EC]" />
+            <div className="flex-grow border-t border-[#DCE3D7]" />
             <span className="px-3 text-xs text-[#655576] bg-white">
               atau gunakan username & kata sandi
             </span>
-            <div className="flex-grow border-t border-[#E5D9EC]" />
+            <div className="flex-grow border-t border-[#DCE3D7]" />
           </div>
 
           {/* Segmented Mode Tabs */}
-          <div className="grid grid-cols-3 gap-1 p-1 bg-[#F3EBF8] rounded-lg">
+          <div className="grid grid-cols-3 gap-1 p-1 bg-[#EEF3EB] rounded-lg">
             <button
               type="button"
               onClick={() => switchTab('login')}
               className={`py-2 px-3 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                tab === 'login' ? 'bg-white text-[#2A173B] shadow-sm' : 'text-[#5E4D6E] hover:text-[#2A173B]'
+                tab === 'login' ? 'bg-white text-[#1D352B] shadow-sm' : 'text-[#496356] hover:text-[#1D352B]'
               }`}
             >
               Masuk
@@ -179,7 +179,7 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
               type="button"
               onClick={() => switchTab('register')}
               className={`py-2 px-3 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                tab === 'register' ? 'bg-white text-[#2A173B] shadow-sm' : 'text-[#5E4D6E] hover:text-[#2A173B]'
+                tab === 'register' ? 'bg-white text-[#1D352B] shadow-sm' : 'text-[#496356] hover:text-[#1D352B]'
               }`}
             >
               Daftar Akun
@@ -188,7 +188,7 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
               type="button"
               onClick={() => switchTab('recovery')}
               className={`py-2 px-3 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                tab === 'recovery' ? 'bg-white text-[#2A173B] shadow-sm' : 'text-[#5E4D6E] hover:text-[#2A173B]'
+                tab === 'recovery' ? 'bg-white text-[#1D352B] shadow-sm' : 'text-[#496356] hover:text-[#1D352B]'
               }`}
             >
               Pemulihan
@@ -205,7 +205,7 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                 <span>{authError}</span>
               </div>
               {providerSetupNotice && (
-                <p className="text-xs text-[#5E4D6E] pl-6 leading-relaxed">
+                <p className="text-xs text-[#496356] pl-6 leading-relaxed">
                   {providerSetupNotice}
                 </p>
               )}
@@ -225,7 +225,7 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                   value={loginIdentifier}
                   onChange={(e) => setLoginIdentifier(e.target.value)}
                   placeholder="contoh: nadia_pembaca atau email@anda.com"
-                  className="w-full px-3.5 py-2.5 bg-[#F8F3F0] border border-[#DDD0E6] rounded-lg text-sm text-[#2A173B] focus:outline-none focus:border-[#48246A]"
+                  className="w-full px-3.5 py-2.5 bg-[#F6F3EA] border border-[#DDD0E6] rounded-lg text-sm text-[#1D352B] focus:outline-none focus:border-[#285442]"
                 />
               </div>
               <div className="space-y-1.5">
@@ -239,13 +239,13 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   placeholder="Masukkan kata sandi Anda"
-                  className="w-full px-3.5 py-2.5 bg-[#F8F3F0] border border-[#DDD0E6] rounded-lg text-sm text-[#2A173B] focus:outline-none focus:border-[#48246A]"
+                  className="w-full px-3.5 py-2.5 bg-[#F6F3EA] border border-[#DDD0E6] rounded-lg text-sm text-[#1D352B] focus:outline-none focus:border-[#285442]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-2.5 px-4 bg-[#2A173B] text-white text-sm font-medium rounded-lg hover:bg-[#292524] disabled:opacity-50 transition-colors cursor-pointer"
+                className="w-full py-2.5 px-4 bg-[#1D352B] text-white text-sm font-medium rounded-lg hover:bg-[#292524] disabled:opacity-50 transition-colors cursor-pointer"
               >
                 {submitting ? 'Memverifikasi...' : 'Masuk dengan Username'}
               </button>
@@ -266,7 +266,7 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                     value={regUsername}
                     onChange={(e) => setRegUsername(e.target.value)}
                     placeholder="nadia_pembaca"
-                    className="w-full px-3.5 py-2.5 bg-[#F8F3F0] border border-[#DDD0E6] rounded-lg text-sm text-[#2A173B] focus:outline-none focus:border-[#48246A]"
+                    className="w-full px-3.5 py-2.5 bg-[#F6F3EA] border border-[#DDD0E6] rounded-lg text-sm text-[#1D352B] focus:outline-none focus:border-[#285442]"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -280,7 +280,7 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                     value={regDisplayName}
                     onChange={(e) => setRegDisplayName(e.target.value)}
                     placeholder="Nadia Kusuma"
-                    className="w-full px-3.5 py-2.5 bg-[#F8F3F0] border border-[#DDD0E6] rounded-lg text-sm text-[#2A173B] focus:outline-none focus:border-[#48246A]"
+                    className="w-full px-3.5 py-2.5 bg-[#F6F3EA] border border-[#DDD0E6] rounded-lg text-sm text-[#1D352B] focus:outline-none focus:border-[#285442]"
                   />
                 </div>
               </div>
@@ -296,7 +296,7 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
                   placeholder="Minimal 6 karakter"
-                  className="w-full px-3.5 py-2.5 bg-[#F8F3F0] border border-[#DDD0E6] rounded-lg text-sm text-[#2A173B] focus:outline-none focus:border-[#48246A]"
+                  className="w-full px-3.5 py-2.5 bg-[#F6F3EA] border border-[#DDD0E6] rounded-lg text-sm text-[#1D352B] focus:outline-none focus:border-[#285442]"
                 />
               </div>
               <div className="space-y-1.5">
@@ -309,13 +309,13 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                   value={regRecoveryEmail}
                   onChange={(e) => setRegRecoveryEmail(e.target.value)}
                   placeholder="email@anda.com"
-                  className="w-full px-3.5 py-2.5 bg-[#F8F3F0] border border-[#DDD0E6] rounded-lg text-sm text-[#2A173B] focus:outline-none focus:border-[#48246A]"
+                  className="w-full px-3.5 py-2.5 bg-[#F6F3EA] border border-[#DDD0E6] rounded-lg text-sm text-[#1D352B] focus:outline-none focus:border-[#285442]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-2.5 px-4 bg-[#2A173B] text-white text-sm font-medium rounded-lg hover:bg-[#292524] disabled:opacity-50 transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 px-4 bg-[#1D352B] text-white text-sm font-medium rounded-lg hover:bg-[#292524] disabled:opacity-50 transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <UserPlus className="w-4 h-4" />
                 {submitting ? 'Mendaftarkan...' : 'Buat Akun Anggota'}
@@ -325,7 +325,7 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
 
           {tab === 'recovery' && (
             <form onSubmit={handleRecoverySubmit} className="space-y-4">
-              <p className="text-xs text-[#5E4D6E] leading-relaxed">
+              <p className="text-xs text-[#496356] leading-relaxed">
                 Masukkan alamat email yang terdaftar untuk menerima tautan pemulihan kata sandi,
                 atau gunakan tombol <strong>Masuk dengan Akun Google</strong> di atas jika akun
                 Anda sudah dikaitkan dengan Google.
@@ -341,18 +341,18 @@ export function AuthPage({ onNavigate }: AuthPageProps) {
                   value={recoveryEmail}
                   onChange={(e) => setRecoveryEmail(e.target.value)}
                   placeholder="nama@email.com"
-                  className="w-full px-3.5 py-2.5 bg-[#F8F3F0] border border-[#DDD0E6] rounded-lg text-sm text-[#2A173B] focus:outline-none focus:border-[#48246A]"
+                  className="w-full px-3.5 py-2.5 bg-[#F6F3EA] border border-[#DDD0E6] rounded-lg text-sm text-[#1D352B] focus:outline-none focus:border-[#285442]"
                 />
               </div>
               {recoverySent && (
-                <p className="text-sm text-[#48246A] bg-[#F3EBF8] border border-[#D4BEE4] rounded-lg px-4 py-2.5">
+                <p className="text-sm text-[#285442] bg-[#EEF3EB] border border-[#D4BEE4] rounded-lg px-4 py-2.5">
                   Tautan pengaturan ulang kata sandi telah dikirim jika email tersebut terdaftar.
                 </p>
               )}
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-2.5 px-4 bg-[#2A173B] text-white text-sm font-medium rounded-lg hover:bg-[#292524] disabled:opacity-50 transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 px-4 bg-[#1D352B] text-white text-sm font-medium rounded-lg hover:bg-[#292524] disabled:opacity-50 transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <KeyRound className="w-4 h-4" />
                 {submitting ? 'Mengirim...' : 'Kirim Tautan Pemulihan'}

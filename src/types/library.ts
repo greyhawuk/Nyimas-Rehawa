@@ -106,6 +106,7 @@ export interface UserPrivateInfo {
   email: string;
   recoveryEmail?: string;
   preferredLanguage: 'id' | 'en';
+  accessibilityPrefs?: string;
   updatedAt?: unknown;
 }
 

@@ -35,26 +35,26 @@ export class ErrorBoundary extends React.Component<
       }
 
       return (
-        <div className="min-h-screen bg-[#F8F3F0] text-[#2A173B] flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-white border border-[#E5D9EC] rounded-xl p-8 space-y-5">
+        <div className="min-h-screen bg-[#F6F3EA] text-[#1D352B] flex items-center justify-center p-6">
+          <div className="max-w-lg w-full bg-white border border-[#DCE3D7] rounded-xl p-8 space-y-5">
             <div className="flex items-center gap-3 text-[#8C2D19]">
               <AlertTriangle className="w-5 h-5 shrink-0" />
               <h1 className="font-display text-2xl font-semibold">
                 Kendala Akses Data
               </h1>
             </div>
-            <p className="text-sm text-[#5E4D6E] leading-relaxed">
+            <p className="text-sm text-[#496356] leading-relaxed">
               Permintaan ke sistem Perpustakaan Meliorema tidak dapat diselesaikan. Hal ini
               biasanya terjadi jika izin peran Anda tidak mencukupi atau koneksi basis data
               sedang terputus.
             </p>
-            <div className="bg-[#F3EBF8] border border-[#E5D9EC] rounded-lg p-3 text-xs font-mono text-[#4A385C] break-words">
+            <div className="bg-[#EEF3EB] border border-[#DCE3D7] rounded-lg p-3 text-xs font-mono text-[#1D352B] break-words">
               {friendlyDetail}
             </div>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-[#48246A] text-white text-sm font-medium rounded-lg hover:bg-[#371A53] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#285442] text-white text-sm font-medium rounded-lg hover:bg-[#1E4032] transition-colors cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" />
               Muat Ulang Halaman

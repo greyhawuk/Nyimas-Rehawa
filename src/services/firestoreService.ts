@@ -327,19 +327,56 @@ export async function updateOwnProfile(
 
     if (typeof updates.recoveryEmail === 'string') {
       const privSnap = await getDoc(doc(db, 'users', uid, 'private', 'info'));
-      const currentEmail = privSnap.exists()
-        ? (privSnap.data() as UserPrivateInfo).email
-        : '';
-      await setDoc(doc(db, 'users', uid, 'private', 'info'), {
+      const existingPriv = privSnap.exists()
+        ? (privSnap.data() as UserPrivateInfo)
+        : null;
+      const nextPayload: Record<string, unknown> = {
         uid,
-        email: currentEmail,
+        email: existingPriv?.email || '',
         recoveryEmail: updates.recoveryEmail.trim().slice(0, 160),
-        preferredLanguage: 'id',
+        preferredLanguage: existingPriv?.preferredLanguage || 'id',
         updatedAt: serverTimestamp(),
-      });
+      };
+      if (typeof existingPriv?.accessibilityPrefs === 'string') {
+        nextPayload.accessibilityPrefs = existingPriv.accessibilityPrefs.slice(0, 2000);
+      }
+      await setDoc(doc(db, 'users', uid, 'private', 'info'), nextPayload);
     }
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, `users/${uid}`);
+  }
+}
+
+export async function saveUserAccessibilityPreferences(
+  uid: string,
+  serializedPrefs: string
+): Promise<void> {
+  if (!uid || !auth.currentUser || auth.currentUser.uid !== uid) return;
+  try {
+    const infoRef = doc(db, 'users', uid, 'private', 'info');
+    const privSnap = await getDoc(infoRef);
+    const existingPriv = privSnap.exists()
+      ? (privSnap.data() as UserPrivateInfo)
+      : null;
+
+    const payload: Record<string, unknown> = {
+      uid,
+      email: (
+        existingPriv?.email ||
+        auth.currentUser.email ||
+        `${uid}@auth.meliorema.id`
+      ).slice(0, 160),
+      preferredLanguage: existingPriv?.preferredLanguage || 'id',
+      accessibilityPrefs: serializedPrefs.slice(0, 2000),
+      updatedAt: serverTimestamp(),
+    };
+    if (typeof existingPriv?.recoveryEmail === 'string') {
+      payload.recoveryEmail = existingPriv.recoveryEmail.slice(0, 160);
+    }
+
+    await setDoc(infoRef, payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `users/${uid}/private/info`);
   }
 }
 

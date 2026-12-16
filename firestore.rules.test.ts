@@ -50,4 +50,5 @@ test('Eight Pillars + Prompt 3 Voice/TTS/Reminder security guards', () => {
   assert.ok(rules.includes('isValidNotificationDispatchLog(incoming())'));
   assert.ok(rules.includes('incoming().consentGranted == true'));
   assert.ok(rules.includes("resource.data.status == 'approved' && resource.data.isEnabled == true"));
+  assert.ok(rules.includes('data.accessibilityPrefs is string && data.accessibilityPrefs.size() <= 2000'));
 });

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { AccessibilityCenter } from './components/AccessibilityCenter';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
+import { AccessibilityProvider, useAccessibility } from './context/AccessibilityContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { CURATED_MELIOREMA_CATALOG } from './data/seedCatalog';
 import { AboutPage } from './pages/AboutPage';
 import { AuthPage } from './pages/AuthPage';
@@ -50,6 +52,7 @@ import { canAccessRoute } from './utils/catalogLogic';
 
 function LibraryShell() {
   const { authReady, profile, role, logout } = useAuth();
+  const { preferences, announcement, announce } = useAccessibility();
 
   const [route, setRoute] = useState<PageRoute>('beranda');
   const [catalogSearchQuery, setCatalogSearchQuery] = useState('');
@@ -148,8 +151,11 @@ function LibraryShell() {
       }
       setRoute(nextRoute);
       window.scrollTo(0, 0);
+      if (preferences.screenReaderAnnouncements) {
+        announce(`Navigasi ke halaman ${nextRoute.replace('-', ' ')}`);
+      }
     },
-    [role]
+    [announce, preferences.screenReaderAnnouncements, role]
   );
 
   useEffect(() => {
@@ -165,8 +171,20 @@ function LibraryShell() {
   };
 
   const handleOpenCategory = (cat: BookCategory) => {
+    setCatalogSearchQuery('');
     setRoute(cat);
     window.scrollTo(0, 0);
+  };
+
+  const handleSearchCatalog = (query: string) => {
+    setCatalogSearchQuery(query);
+    setRoute('katalog');
+    window.scrollTo(0, 0);
+    if (preferences.screenReaderAnnouncements) {
+      announce(
+        query ? `Menampilkan hasil pencarian untuk ${query}` : 'Menampilkan semua koleksi katalog'
+      );
+    }
   };
 
   const handleOpenReader = (book: CollectionItem) => {
@@ -225,25 +243,26 @@ function LibraryShell() {
     await loadMemberData();
   };
 
-  const handleNavbarSearch = useCallback((queryText: string) => {
-    setCatalogSearchQuery(queryText);
-    setRoute('katalog');
-    window.scrollTo(0, 0);
-  }, []);
-
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F3F0] text-[#2A173B]">
+    <div className="a11y-shell min-h-screen flex flex-col bg-[#F6F3EA] text-[#1D352B]">
+      <a href="#main-content" className="a11y-skip-link">
+        Lewati ke konten utama
+      </a>
+
+      <div aria-live="polite" aria-atomic="true" className="sr-only">
+        {preferences.screenReaderAnnouncements ? announcement : ''}
+      </div>
+
       {route !== 'reader' && (
         <Navbar
           currentRoute={route}
           role={role}
           displayName={profile?.displayName}
           unreadNotifications={unreadCount}
-          initialSearch={catalogSearchQuery}
           onNavigate={navigate}
-          onSearch={handleNavbarSearch}
+          onSearchCatalog={handleSearchCatalog}
           onLogout={async () => {
             await logout();
             setRoute('beranda');
@@ -251,7 +270,7 @@ function LibraryShell() {
         />
       )}
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {route === 'beranda' && (
           <HomePage
             books={books}
@@ -263,7 +282,7 @@ function LibraryShell() {
 
         {route === 'katalog' && (
           <CatalogPage
-            key="katalog"
+            key={`katalog-${catalogSearchQuery}`}
             books={books}
             initialQuery={catalogSearchQuery}
             loading={booksLoading}
@@ -406,6 +425,8 @@ function LibraryShell() {
       </main>
 
       {route !== 'reader' && <Footer role={role} onNavigate={navigate} />}
+
+      <AccessibilityCenter />
     </div>
   );
 }
@@ -414,7 +435,9 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <LibraryShell />
+        <AccessibilityProvider>
+          <LibraryShell />
+        </AccessibilityProvider>
       </AuthProvider>
     </ErrorBoundary>
   );

@@ -105,11 +105,12 @@ service cloud.firestore {
 
     function isValidUserPrivateInfo(data) {
       return data.keys().hasAll(['uid', 'email', 'preferredLanguage', 'updatedAt']) &&
-        data.keys().hasOnly(['uid', 'email', 'recoveryEmail', 'preferredLanguage', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'recoveryEmail', 'preferredLanguage', 'accessibilityPrefs', 'updatedAt']) &&
         isValidId(data.uid) &&
         data.email is string && data.email.size() <= 160 &&
         (!('recoveryEmail' in data) || (data.recoveryEmail is string && data.recoveryEmail.size() <= 160)) &&
         data.preferredLanguage in ['id', 'en'] &&
+        (!('accessibilityPrefs' in data) || (data.accessibilityPrefs is string && data.accessibilityPrefs.size() <= 2000)) &&
         data.updatedAt is timestamp;
     }
 

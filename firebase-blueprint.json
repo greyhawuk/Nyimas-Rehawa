@@ -21,13 +21,14 @@
     },
     "UserPrivateInfo": {
       "title": "UserPrivateInfo",
-      "description": "Isolated PII document containing email and recovery contact details.",
+      "description": "Isolated PII document containing email, recovery contact details, and serialized accessibility preferences.",
       "type": "object",
       "properties": {
         "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "email": { "type": "string", "maxLength": 160 },
         "recoveryEmail": { "type": "string", "maxLength": 160 },
         "preferredLanguage": { "type": "string", "enum": ["id", "en"] },
+        "accessibilityPrefs": { "type": "string", "maxLength": 2000 },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "email", "preferredLanguage", "updatedAt"]

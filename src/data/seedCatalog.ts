@@ -1,7 +1,7 @@
 import type { CollectionChapter, CollectionItem } from '../types/library';
 
 export const HERO_LIBRARY_IMAGE =
-  '/src/assets/images/hero_meliorema_library_1797355762881.jpg';
+  '/src/assets/images/hero_inclusive_green_library_1797412643831.jpg';
 
 export const CURATED_MELIOREMA_CATALOG: CollectionItem[] = [
   {

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Accessibility,
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Columns2,
   FileScan,
+  FileText,
   Headphones,
   Lock,
   Maximize2,
@@ -24,6 +26,7 @@ import {
 } from 'lucide-react';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { useAccessibility } from '../context/AccessibilityContext';
 import { useAuth } from '../context/AuthContext';
 import {
   fetchApprovedVoicesForBook,
@@ -201,9 +204,11 @@ export function DigitalReaderPage({
   const [audioNotice, setAudioNotice] = useState<string | null>(null);
   const [audioError, setAudioError] = useState<string | null>(null);
 
-  // Playback State (Shared across Human Recordings, Web Speech API & Gemini TTS)
+  const { preferences, openAccessibilityCenter } = useAccessibility();
   const [playbackState, setPlaybackState] = useState<PlaybackState>('idle');
-  const [playbackSpeed, setPlaybackSpeed] = useState<number>(initialProgress?.ttsSpeed ?? 1);
+  const [playbackSpeed, setPlaybackSpeed] = useState<number>(
+    initialProgress?.ttsSpeed ?? preferences.ttsSpeechRate ?? 1
+  );
   const [playbackVolume, setPlaybackVolume] = useState<number>(initialProgress?.ttsVolume ?? 0.9);
   const [ttsEngine, setTtsEngine] = useState<TtsEngine>('webspeech');
   const [browserVoices, setBrowserVoices] = useState<SpeechSynthesisVoice[]>([]);
@@ -807,7 +812,7 @@ export function DigitalReaderPage({
   };
 
   const themeClasses: Record<ReaderTheme, string> = {
-    paper: 'bg-[#F8F3F0] text-[#2A173B] border-[#E5D9EC]',
+    paper: 'bg-[#F6F3EA] text-[#1D352B] border-[#DCE3D7]',
     sepia: 'bg-[#F3E9D7] text-[#2F2419] border-[#DFD1B8]',
     night: 'bg-[#18181B] text-[#E7E5E4] border-[#27272A]',
   };
@@ -955,14 +960,24 @@ export function DigitalReaderPage({
                 onClick={() => setAudioPanelOpen((o) => !o)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-colors ${
                   audioPanelOpen || playbackState === 'playing'
-                    ? 'bg-[#48246A] text-white border-[#48246A]'
+                    ? 'bg-[#285442] text-white border-[#285442]'
                     : 'border-current/25 hover:bg-current/10'
                 }`}
               >
-                <Headphones className="w-4 h-4" />
+                <Headphones className="w-4 h-4" aria-hidden="true" />
                 <span>Suara & TTS</span>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={openAccessibilityCenter}
+              aria-label="Buka Pusat Aksesibilitas"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-current/20 rounded-lg text-xs font-medium hover:bg-current/10 cursor-pointer"
+            >
+              <Accessibility className="w-4 h-4" aria-hidden="true" />
+              <span className="hidden xl:inline">Aksesibilitas</span>
+            </button>
 
             <button
               type="button"
@@ -977,7 +992,7 @@ export function DigitalReaderPage({
 
         <div className="max-w-7xl mx-auto mt-2.5 h-1.5 bg-current/10 rounded-full overflow-hidden">
           <div
-            className="h-full bg-[#48246A] transition-all duration-300"
+            className="h-full bg-[#285442] transition-all duration-300"
             style={{ width: `${percentProgress}%` }}
           />
         </div>
@@ -1255,7 +1270,7 @@ export function DigitalReaderPage({
                             type="button"
                             disabled={playbackState === 'loading'}
                             onClick={() => void handlePlayHumanTrack(selectedHumanTrack, true)}
-                            className="px-3 py-1.5 bg-white border border-[#DDD0E6] text-xs font-medium rounded-lg hover:bg-[#F3EBF8] cursor-pointer"
+                            className="px-3 py-1.5 bg-white border border-[#CED9C8] text-xs font-medium rounded-lg hover:bg-[#EEF3EB] cursor-pointer"
                           >
                             Pratinjau (5 dtk)
                           </button>
@@ -1272,7 +1287,7 @@ export function DigitalReaderPage({
                             <button
                               type="button"
                               onClick={() => void handleResumeAudio()}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#48246A] text-white text-xs font-medium rounded-lg cursor-pointer"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#285442] text-white text-xs font-medium rounded-lg cursor-pointer"
                             >
                               <Play className="w-3.5 h-3.5" />
                               Resume
@@ -1282,7 +1297,7 @@ export function DigitalReaderPage({
                               type="button"
                               disabled={playbackState === 'loading'}
                               onClick={() => void handlePlayHumanTrack(selectedHumanTrack, false)}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#48246A] text-white text-xs font-medium rounded-lg disabled:opacity-50 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#285442] text-white text-xs font-medium rounded-lg disabled:opacity-50 cursor-pointer"
                             >
                               <Play className="w-3.5 h-3.5" />
                               {playbackState === 'loading' ? 'Memuat...' : 'Play'}
@@ -1298,6 +1313,44 @@ export function DigitalReaderPage({
                             Stop
                           </button>
                         </div>
+                      </div>
+                    )}
+
+                    {/* Hearing Accessibility: Synchronized Text Transcript */}
+                    {preferences.showAudioTranscripts && (
+                      <div className="bg-white border border-[#DCE3D7] rounded-xl p-3.5 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#285442]">
+                            <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                            Transkrip Teks Audio (Halaman {currentPage})
+                          </span>
+                          {selectedHumanTrack && (
+                            <span className="text-[11px] text-[#496356]">
+                              Narator: {selectedHumanTrack.voiceActorName || selectedHumanTrack.authorName}
+                            </span>
+                          )}
+                        </div>
+                        {selectedHumanTrack?.voiceNotes && (
+                          <p className="text-[11px] text-[#496356] italic border-b border-[#EEF3EB] pb-2">
+                            Catatan rekaman: {selectedHumanTrack.voiceNotes}
+                          </p>
+                        )}
+                        {pageSegments.length > 0 ? (
+                          <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1 text-xs text-[#1D352B] leading-relaxed a11y-prose">
+                            {pageSegments.map((seg) => (
+                              <p key={seg.index}>
+                                <span className="font-mono text-[10px] text-[#496356] mr-1.5">
+                                  [{seg.index + 1}]
+                                </span>
+                                {seg.text}
+                              </p>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-xs text-[#496356]">
+                            Buka tab TTS Standar dan jalankan ekstraksi teks (OCR) jika halaman berupa gambar untuk menampilkan transkrip lengkap.
+                          </p>
+                        )}
                       </div>
                     )}
                   </>
